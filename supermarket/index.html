@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوبرماركت الأبطال</title>
+<meta name="claude:search" content="Arabic kids' sorting game set in a supermarket. Players drag or tap groceries from a moving belt onto the right shelf (produce, dairy, bakery, cleaning) before time runs out, over six levels with stars, or in a calm mode with no timer. Bright yellow shop with a red striped awning and drawn products. Also: لعبة ترتيب الرفوف، لعبة تصنيف للأطفال، shelf sorting game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light;--ink:#33204a;--wall:#ffd35c;--red:#e8402f;--belt:#3b2a55;--white:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.4 "Baloo Bhaijaan 2",Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid #1565d8;outline-offset:2px;border-radius:12px}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{background:var(--red);color:#fff;padding:8px 16px 0}
+.hud{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto}
+h1{font:400 clamp(20px,5vw,32px)/1.1 Lalezar,Tahoma,sans-serif;margin:0;flex:1}
+.hud b{font-size:20px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud button{width:44px;height:44px;border-radius:50%;background:#b92a1c;display:grid;place-items:center}
+.hud svg{width:24px;height:24px}
+.time{max-width:1100px;margin:6px auto 0;height:12px;border-radius:9px;background:#b92a1c;overflow:hidden}
+.time i{display:block;height:100%;width:100%;background:#ffe27a;border-radius:9px}
+.time.low i{background:#fff}
+.awn{height:22px;margin:8px -16px 0;background:radial-gradient(circle at 50% 0,var(--c,#fff) 0 20px,transparent 21px) 0 0/80px 22px,radial-gradient(circle at 50% 0,var(--red) 0 20px,transparent 21px) 40px 0/80px 22px,var(--wall)}
+#shelves{display:grid;grid-auto-rows:minmax(0,1fr);gap:8px;padding:8px 16px;max-width:1100px;width:100%;margin:auto;height:100%}
+.shelf{border-radius:14px 14px 6px 6px;background:var(--c);display:grid;grid-template-rows:auto minmax(0,1fr) 12px;overflow:hidden;cursor:pointer;box-shadow:0 5px 0 #d69c1f;position:relative}
+.shelf h2{margin:0;font-size:17px;font-weight:800;line-height:1.3;padding:3px 14px;background:var(--d);color:#fff}
+.shelf div{display:flex;justify-content:space-around;align-items:flex-end;padding:4px 8px 0}
+.shelf div>span{flex:1;height:100%;max-width:96px;display:grid;place-items:end center}
+.shelf div>span:empty::before{content:"";width:62%;height:58%;border:3px dashed #33204a55;border-bottom:0;border-radius:12px 12px 0 0}
+.shelf svg,.shelf img{width:100%;height:100%;max-height:86px}
+.shelf::after{content:"";background:linear-gradient(#b87436,#8f5422)}
+.shelf.over,.ready .shelf:hover{filter:brightness(1.1);box-shadow:0 0 0 5px #fff}
+.shelf.no{animation:no .35s}.pop{animation:pop .35s}
+@keyframes no{25%{transform:translateX(9px)}50%{transform:translateX(-9px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(1.5) translateY(-14px)}60%{transform:scale(.9)}}
+footer{background:var(--belt);color:#fff;padding:8px 16px max(12px,env(safe-area-inset-bottom,0px))}
+#say{margin:0 0 6px;text-align:center;font-weight:700;min-height:23px}
+#belt{display:flex;justify-content:center;gap:14px;max-width:560px;margin:auto;padding:8px;border-radius:18px;background:repeating-linear-gradient(90deg,#6a568c 0 22px,#5c4a7c 22px 44px);border-bottom:8px solid #20142f}
+.item{flex:1;max-width:130px;height:clamp(84px,15vh,116px);background:var(--white);border-radius:16px;touch-action:none;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:6px;color:var(--ink);font-weight:700;font-size:15px;line-height:1.2;cursor:grab}
+.item svg{width:100%;height:100%;pointer-events:none}
+.item.on{background:#ffe27a;box-shadow:0 0 0 4px #fff;transform:translateY(-8px)}
+.item.gone{opacity:.25}
+#ghost{position:fixed;width:104px;height:104px;pointer-events:none;z-index:5;transform:translate(-50%,-70%) rotate(-6deg)}
+#ghost svg{width:100%;height:100%;filter:drop-shadow(0 8px 0 #33204a44)}
+#card{position:fixed;inset:0;z-index:9;background:#33204ab8;display:grid;place-items:center;padding:16px;overflow:auto}
+#card[hidden]{display:none}
+#card section{background:var(--white);border-radius:26px;max-width:430px;width:100%;overflow:hidden;text-align:center;box-shadow:0 10px 0 #20142f}
+#pic{display:block;width:100%;background:#8fd8f5}
+#card div{padding:14px 22px 22px}
+#card h2{font:400 clamp(32px,8vw,42px)/1.05 Lalezar,Tahoma,sans-serif;margin:0 0 6px;color:var(--red)}
+#card p{margin:0 0 14px;font-size:17px}
+#card div button{display:block;width:100%;min-height:54px;border-radius:16px;font-size:20px;font-weight:800;margin-top:10px;background:#ffd35c;box-shadow:0 5px 0 #d69c1f}
+#card div button:first-of-type{background:var(--red);color:#fff;box-shadow:0 5px 0 #a42418}
+#stars{display:flex;justify-content:center;gap:8px}#stars svg{width:60px;height:60px}#stars:empty{display:none}
+@media(max-width:560px){.hud{gap:10px}.hud h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#pts{flex:1}}
+@media(min-width:680px){#shelves.many{grid-template-columns:1fr 1fr}}
+@media(max-height:560px){#shelves{grid-template-columns:1fr 1fr}.item{height:74px}#say{display:none}.awn{display:none}header{padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="hud"><h1>سوبرماركت الأبطال</h1><b id="lvl"></b><b id="pts"></b>
+  <button id="snd" aria-label="الصوت"></button><button id="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button></div>
+  <div class="time" id="time"><i></i></div><div class="awn"></div>
+</header>
+<main id="shelves"></main>
+<footer><p id="say" role="status" aria-live="polite"></p><div id="belt"></div></footer>
+</div>
+<div id="card" role="dialog" aria-modal="true" aria-labelledby="ct"><section>
+<svg id="pic" viewBox="0 0 400 170" aria-hidden="true">
+  <circle cx="345" cy="36" r="20" fill="#fff3b0"/><path d="M0 120q60-50 130-14t150-10 120 8v66H0z" fill="#6cc9a0"/>
+  <rect x="80" y="52" width="240" height="100" fill="#fff1cf"/><path d="M270 52h50v100h-50z" fill="#f0d79f"/>
+  <rect x="98" y="88" width="92" height="50" rx="4" fill="#5aaede"/><path d="M98 138l50-50h24l-50 50z" fill="#8fd0f2"/>
+  <rect x="214" y="86" width="54" height="66" rx="3" fill="#7a4a9e"/><rect x="220" y="92" width="42" height="40" fill="#bfe8fb"/><circle cx="259" cy="140" r="3" fill="#ffd35c"/>
+  <g id="aw"></g><rect x="126" y="22" width="148" height="30" rx="8" fill="#33204a"/><text x="200" y="44" text-anchor="middle" font-family="Lalezar,Tahoma" font-size="22" fill="#ffd35c">سوبرماركت</text>
+  <rect y="152" width="400" height="18" fill="#c9b8a0"/><g id="stall"></g>
+</svg>
+<div><span id="stars"></span><h2 id="ct"></h2><p id="cp"></p><button id="b1"></button><button id="b2"></button></div>
+</section></div>
+<script>
+{
+const $=i=>document.getElementById(i), S=(b)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+// الأقسام والمنتجات: [الاسم، الرسم]
+const D=[
+{n:'خضار وفواكه',c:'#a5dc86',d:'#2f7d3a',p:[
+ ['طماطم','<circle cx="32" cy="38" r="22" fill="#e8402f"/><path d="M48 23a22 22 0 0 1-30 32 22 22 0 0 0 30-32z" fill="#bd2a1c"/><ellipse cx="23" cy="31" rx="6" ry="4" fill="#ff8b7a"/><path d="M32 21l-13-5 9 0-1-8 6 7 7-6-2 8 9 1z" fill="#2f7d3a"/>'],
+ ['موز','<path d="M14 10c-3 26 12 46 42 44 4-1 4-6 0-7C36 46 24 32 22 10z" fill="#ffd02e"/><path d="M14 14c-1 24 14 41 42 40 3-1 3-4 2-5-26 2-41-12-44-35z" fill="#e0a312"/><path d="M13 5h9v7h-9z" fill="#7a5a22"/>'],
+ ['جزر','<path d="M22 20q12-8 22 3L22 60q-5 3-6-3z" fill="#ff8a1f"/><path d="M44 23L22 60q-3 2-5 0l20-42z" fill="#db6a0c"/><path d="M22 32l8 3M20 43l7 2" stroke="#b9560a" stroke-width="3" stroke-linecap="round"/><path d="M32 19Q22 8 27 3q8 3 8 11 2-11 11-11 2 8-7 14 9-3 14 3-6 6-16 1z" fill="#3a9447"/>'],
+ ['باذنجان','<path d="M40 16c14 8 16 40-8 45C12 64 8 44 20 34c8-6 8-14 20-18z" fill="#6b2f91"/><path d="M50 27c4 16-2 32-18 34-8 1-14-2-17-6 22 4 34-10 35-28z" fill="#4c1d6b"/><path d="M24 38q-6 5-5 12" stroke="#a46fc9" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M29 20q4-10 14-8l5-8 5 3-4 8q6 5 4 14-10-10-24-9z" fill="#3a9447"/>']]},
+{n:'الألبان',c:'#a9ddf7',d:'#1d6fb0',p:[
+ ['حليب','<path d="M16 22l8-12h18l8 12v38H16z" fill="#fff"/><path d="M40 22l2-12 8 12v38H40z" fill="#cfdbe8"/><path d="M16 34h24v16H16z" fill="#2c8fdc"/><path d="M40 34h10v16H40z" fill="#1d6fb0"/><path d="M24 4h18v7H24z" fill="#2c8fdc"/><path d="M28 36q7 8 0 11-7-3 0-11z" fill="#fff"/>'],
+ ['جبن','<path d="M4 34L44 12q16 6 16 22z" fill="#ffe27a"/><path d="M4 34h56v22H4z" fill="#ffc62e"/><circle cx="18" cy="45" r="5" fill="#db9a10"/><circle cx="37" cy="50" r="4" fill="#db9a10"/><circle cx="49" cy="40" r="4" fill="#db9a10"/><circle cx="40" cy="25" r="4" fill="#e9b52a"/>'],
+ ['زبادي','<path d="M12 18h40l-5 40q-15 5-30 0z" fill="#fff"/><path d="M42 18h10l-5 40q-4 2-9 2z" fill="#cfdbe8"/><path d="M14 31h36l-2 16H16z" fill="#f2719c"/><circle cx="32" cy="39" r="6" fill="#d92f55"/><path d="M32 34l-4-4h8z" fill="#3a9447"/><rect x="8" y="11" width="48" height="8" rx="4" fill="#f2719c"/>'],
+ ['زبدة','<path d="M6 30l12-10h42L50 30z" fill="#fff0a8"/><path d="M6 30h44v22H6z" fill="#ffdf66"/><path d="M50 30l10-10v21L50 52z" fill="#e5b930"/><path d="M24 26l9-8h27v24l-9 10H24z" fill="#2c8fdc"/><path d="M50 30l10-12v24L50 52z" fill="#1d6fb0"/><circle cx="37" cy="40" r="6" fill="#fff"/>']]},
+{n:'المخبوزات',c:'#ffc38a',d:'#a8501a',p:[
+ ['كرواسون','<path d="M4 46q2-28 28-30 26 2 28 30-1 6-8 3-6-13-20-13T12 49q-7 3-8-3z" fill="#e89a3c"/><path d="M4 46q0 6 8 3 6-13 20-13t20 13q7 3 8-3-8-18-28-18T4 46z" fill="#c4711d"/><path d="M24 17l-3 20M40 17l3 20M11 29l7 11M53 29l-7 11" stroke="#a8591a" stroke-width="3" stroke-linecap="round"/>'],
+ ['توست','<path d="M10 26q-6-14 10-15h24q16 1 10 15v28q0 4-4 4H14q-4 0-4-4z" fill="#b9682a"/><path d="M15 27q-7-10 6-11h22q13 1 6 11v23q0 3-3 3H18q-3 0-3-3z" fill="#ffe3b0"/><circle cx="26" cy="32" r="2" fill="#e0b270"/><circle cx="38" cy="27" r="2" fill="#e0b270"/><circle cx="36" cy="43" r="2" fill="#e0b270"/>'],
+ ['دونات','<circle cx="32" cy="34" r="25" fill="#d98a3a"/><path d="M8 32a24 24 0 0 1 48 0q-3 8-8 4-5 9-11 3-6 9-13 1-7 6-10-2-4 2-6-6z" fill="#f58ab4"/><circle cx="32" cy="32" r="8" fill="#ffc38a"/><g stroke-width="3.5" stroke-linecap="round"><path d="M18 22l3 3" stroke="#fff"/><path d="M31 14h4" stroke="#ffd35c"/><path d="M45 21l-3 3" stroke="#2c8fdc"/><path d="M48 31v3" stroke="#fff"/><path d="M15 32l3-1" stroke="#ffd35c"/></g>'],
+ ['صامولي','<path d="M5 50Q2 40 14 30L38 12q14-9 20 0 4 9-8 18L26 50q-14 10-21 0z" fill="#e3a04a"/><path d="M5 50q7 10 21 0l24-20q11-8 9-16-6 10-21 20T14 49q-6 3-9 1z" fill="#b9702a"/><path d="M19 30l8 8M29 22l8 8M40 14l8 8" stroke="#ffe3b0" stroke-width="4" stroke-linecap="round"/>']]},
+{n:'المنظفات',c:'#d9bdf2',d:'#6a3a9c',p:[
+ ['بخاخ','<path d="M22 26h20q8 6 8 14v20H16V40q0-8 6-14z" fill="#28b5c4"/><path d="M42 26q8 6 8 14v20H40V26z" fill="#178795"/><path d="M18 6h26l6 7H38v13H26V15H18z" fill="#e8402f"/><path d="M12 7h6v7h-6z" fill="#33204a"/><rect x="20" y="40" width="24" height="13" rx="3" fill="#fff"/><path d="M32 42l2 3 4 1-4 2-2 3-2-3-4-2 4-1z" fill="#28b5c4"/>'],
+ ['صابون','<rect x="6" y="30" width="52" height="26" rx="13" fill="#e46aa0"/><rect x="6" y="26" width="52" height="24" rx="12" fill="#ff9cc4"/><rect x="17" y="32" width="30" height="12" rx="6" fill="#ffc7de"/><g fill="#fff" stroke="#7cc6ea" stroke-width="2"><circle cx="18" cy="17" r="7"/><circle cx="33" cy="12" r="5"/><circle cx="44" cy="18" r="6"/></g>'],
+ ['سائل غسيل','<path d="M12 24q0-8 8-8h20q12 2 12 14v26q0 5-5 5H17q-5 0-5-5z" fill="#ff7a2e"/><path d="M43 17q9 3 9 13v26q0 5-5 5h-7V17z" fill="#d1560f"/><rect x="40" y="26" width="7" height="16" rx="3.500" fill="#d9bdf2"/><rect x="19" y="4" width="17" height="13" rx="3" fill="#1d6fb0"/><circle cx="26" cy="41" r="10" fill="#fff"/><path d="M26 34q7 8 0 12-7-4 0-12z" fill="#2c8fdc"/>'],
+ ['إسفنجة','<path d="M6 24l10-8h44l-8 8z" fill="#fff07a"/><path d="M6 24h46v18H6z" fill="#ffdb3a"/><path d="M52 24l8-8v26l-8 12z" fill="#d6a915"/><path d="M6 42h46v12H6z" fill="#3a9447"/><path d="M52 42l8-9v10l-8 11z" fill="#26692f"/><g fill="#d6a915"><circle cx="15" cy="31" r="3"/><circle cx="27" cy="35" r="2.500"/><circle cx="36" cy="29" r="3"/><circle cx="45" cy="36" r="2.500"/></g>']]}
+];
+// المراحل: [عدد الأقسام، خانات كل رف، الثواني]
+const L=[[2,3,40],[3,3,45],[4,3,50],[4,4,55],[4,4,42],[4,5,50]];
+const star=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.900 7.500.9-5.500 5.200 1.400 7.400L12 18.200l-6.600 3.700 1.400-7.400L1.300 9.300l7.500-.9z" fill="${f?'#ffb81f':'#e4d9c6'}"/></svg>`;
+let lv=0,pts=0,base=0,left=0,max=1,calm=false,run=false,queue=[],belt=[],sel=-1,slots=[],streak=0,miss=0,last=0,act=[()=>{},()=>{}],store={};
+try{store=JSON.parse(localStorage.getItem('supermarket')||'{}')||{}}catch{}
+const save=()=>{try{localStorage.setItem('supermarket',JSON.stringify(store))}catch{}};
+const rnd=n=>Math.floor(Math.random()*n), mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// الصوت
+let ac,beat=0,step=0;
+const tone=(f,t=0,d=.15,v=.15,w='triangle')=>{if(store.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)};
+const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+const tune=[523,0,659,784,0,659,587,0,494,587,0,784,659,0,523,0];
+setInterval(()=>{if(!run)return;const f=tune[step++%16];if(f)tone(f,0,.22,.03);if(step%4==1)tone([131,131,98,131][(step>>2)%4],0,.3,.05)},230);
+const icon=()=>{$('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" d="${store.mute?'M17 9l5 6M22 9l-5 6':'M17 9q3 3 0 6M19.500 6q6 6 0 12'}"/></svg>`;$('snd').setAttribute('aria-pressed',!store.mute)};
+
+const hud=()=>{$('lvl').textContent='مرحلة '+(lv+1);$('pts').textContent=pts+' نقطة';$('time').style.visibility=calm?'hidden':'';$('time').firstChild.style.width=Math.max(0,left/max*100)+'%';$('time').className='time'+(left<10?' low':'')};
+const drawBelt=()=>{$('belt').innerHTML=belt.map((x,i)=>x?`<button class="item${i==sel?' on':''}" data-i="${i}" aria-pressed="${i==sel}">${S(D[x[0]].p[x[1]][1])}<span>${D[x[0]].p[x[1]][0]}</span></button>`:'').join('');$('app').classList.toggle('ready',sel>=0)};
+const drawShelves=()=>{const n=L[lv][0];$('shelves').className=n>2?'many':'';$('shelves').innerHTML=D.slice(0,n).map((d,i)=>`<section class="shelf" data-s="${i}" tabindex="0" role="button" aria-label="رف ${d.n}" style="--c:${d.c};--d:${d.d}"><h2>${d.n}</h2><div>${slots[i].map(p=>`<span>${p<0?'':S(d.p[p][1])}</span>`).join('')}</div></section>`).join('')};
+const say=t=>$('say').textContent=t;
+
+function start(n){lv=n;base=pts;streak=miss=0;sel=-1;const [k,c,t]=L[lv];max=left=t;slots=Array.from({length:k},()=>Array(c).fill(-1));
+ queue=mix(Array.from({length:k*c},(_,i)=>[i%k,rnd(4)]));belt=queue.splice(0,3);drawShelves();drawBelt();hud();say('اسحب المنتج إلى رفه الصحيح');$('card').hidden=true;run=true;last=performance.now()}
+function put(i,s){const x=belt[i],el=$('shelves').children[s];if(!run||!x||!el)return;sel=-1;const nm=D[x[0]].p[x[1]][0];
+ if(x[0]!==s){streak=0;miss++;if(!calm)left-=3;tone(180,0,.25,.15,'square');el.classList.remove('no');void el.offsetWidth;el.classList.add('no');say(`${nm}؟ دوّر له رف ثاني`);drawBelt();hud();return}
+ const j=slots[s].indexOf(-1);slots[s][j]=x[1];const sp=el.querySelectorAll('div>span')[j];sp.innerHTML=S(D[s].p[x[1]][1]);sp.firstChild.classList.add('pop');
+ streak++;const g=10+Math.min(streak-1,5)*2;pts+=g;tone(523+streak*40,0,.12);tone(784+streak*40,.09,.2);
+ say(streak>2?`${streak} ورا بعض! \u200e+${g}`:`${nm} في مكانه! \u200e+${g}`);
+ if(queue.length)belt[i]=queue.shift();else belt.splice(i,1);drawBelt();hud();if(!belt.length)win()}
+function card(t,p,a,fa,b,fb,st){run=false;drop();$('ct').textContent=t;$('cp').textContent=p;$('b1').textContent=a;$('b2').textContent=b;act=[fa,fb];$('stars').innerHTML=st?[1,2,3].map(i=>star(i<=st)).join(''):'';$('card').hidden=false;$('b1').focus({preventScroll:true})}
+function win(){const st=calm?(miss?miss<4?2:1:3):left/max>.4&&miss<2?3:left/max>.15?2:1;if(!calm){pts+=Math.ceil(left)*2;store.best=Math.max(store.best||0,pts);save()}hud();
+ [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3));const end=lv==L.length-1;
+ card(end?'بطل السوبرماركت!':'الرفوف كاملة!',`مجموعك ${pts} نقطة`+(store.best?`، وأعلى نتيجة ${store.best}`:''),end?'العب من البداية':'المرحلة التالية',()=>{if(end)pts=0;start(end?0:lv+1)},'أعد المرحلة',()=>{pts=base;start(lv)},st)}
+function lose(){tone(300,0,.3);tone(220,.2,.5);card('خلص الوقت!','قربت! جرّب مرة ثانية',"أعد المرحلة",()=>{pts=base;start(lv)},'العب بدون وقت',()=>{pts=base;calm=true;start(lv)})}
+const home=()=>card('سوبرماركت الأبطال','رتّب كل منتج في رفه قبل ما يخلص الوقت'+(store.best?`. أعلى نتيجة ${store.best}`:''),'العب مع الوقت',()=>{pts=0;calm=false;start(0)},'العب بدون وقت',()=>{pts=0;calm=true;start(0)});
+const pause=()=>{if(run)card('استراحة','الوقت واقف، خذ راحتك','كمّل اللعب',()=>{$('card').hidden=true;run=true;last=performance.now()},'القائمة الرئيسية',home)};
+
+// السحب واللمس
+let drag=null,skip=false;
+function drop(){if(drag){drag.g?.remove();drag=null}document.querySelectorAll('.over').forEach(e=>e.classList.remove('over'));document.querySelectorAll('.gone').forEach(e=>e.classList.remove('gone'))}
+const under=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.shelf');
+$('belt').addEventListener('pointerdown',e=>{const b=e.target.closest('.item');if(!b||!run||drag)return;skip=false;drag={i:+b.dataset.i,x:e.clientX,y:e.clientY,b,id:e.pointerId}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;const g=drag.g=document.createElement('div');g.id='ghost';g.innerHTML=drag.b.querySelector('svg').outerHTML;document.body.append(g);drag.b.classList.add('gone')}
+ drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const u=under(e);document.querySelectorAll('.over').forEach(x=>x!==u&&x.classList.remove('over'));u?.classList.add('over')});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const {i,g}=drag,u=g&&under(e);drop();if(g){skip=true;setTimeout(()=>skip=false,60);if(u)put(i,+u.dataset.s)}});
+addEventListener('pointercancel',drop);
+$('belt').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b||skip||!run)return;const i=+b.dataset.i;sel=sel===i?-1:i;tone(440,0,.08,.08);drawBelt();$('belt').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true});if(sel>=0)say('الحين اضغط على الرف المناسب')});
+const pick=e=>{const s=e.target.closest('.shelf');if(!s||skip||!run)return;if(sel<0)return say('اختر منتج من السير أول');put(sel,+s.dataset.s)};
+$('shelves').addEventListener('click',pick);
+$('shelves').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('b1').onclick=()=>{wake();act[0]()};$('b2').onclick=()=>{wake();act[1]()};
+$('pause').onclick=pause;$('snd').onclick=()=>{store.mute=!store.mute;save();icon();wake()};
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+function tick(t){if(run&&!calm){const was=Math.ceil(left);left-=Math.min(.25,(t-last)/1000);last=t;if(left<=5&&Math.ceil(left)<was&&left>0)tone(880,0,.06,.1);hud();if(left<=0)lose()}else last=t;requestAnimationFrame(tick)}
+
+$('aw').innerHTML=Array.from({length:8},(_,i)=>`<path d="M${72+i*32} 52h32v18a16 14 0 0 1-32 0z" fill="${i%2?'#fff':'#e8402f'}"/>`).join('');
+$('stall').innerHTML=[[0,0,20],[2,2,62],[1,0,300],[3,0,344]].map(([d,p,x])=>`<svg x="${x}" y="112" width="44" height="44" viewBox="0 0 64 64">${D[d].p[p][1]}</svg>`).join('');
+slots=[[0,3,1],[1,0,-1]];lv=0;belt=[[0,2],[1,3],[0,1]];drawShelves();drawBelt();icon();hud();say('');home();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
